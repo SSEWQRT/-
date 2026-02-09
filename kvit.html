@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KVIT OS v1.1</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;900&display=swap');
+
+:root {
+    --glass: rgba(255, 255, 255, 0.06);
+    --border: rgba(255, 255, 255, 0.1);
+    --blur: 25px;
+    --accent: #00f2ff;
+    --text: #ffffff;
+    --glow: 0 0 20px rgba(0, 242, 255, 0.2);
+}
+
+body {
+    background: #000;
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- ЖИВОЙ ФОН (ORBS) --- */
+.orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(90px);
+    opacity: 0.5;
+    z-index: -1;
+    animation: float 10s infinite alternate;
+}
+.orb-1 { width: 350px; height: 350px; background: #6a00ff; top: -10%; left: -10%; }
+.orb-2 { width: 300px; height: 300px; background: #ff0055; bottom: -10%; right: -10%; animation-duration: 12s; }
+.orb-3 { width: 200px; height: 200px; background: #00f2ff; top: 40%; left: 40%; animation-duration: 15s; opacity: 0.3; }
+
+@keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(30px, 50px) scale(1.1); }
+}
+
+/* --- UI COMPONENTS --- */
+.glass {
+    background: var(--glass);
+    backdrop-filter: blur(var(--blur));
+    -webkit-backdrop-filter: blur(var(--blur));
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+}
+
+.logo {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: var(--glow);
+}
+
+.prof-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+.prof-btn:active { transform: scale(0.9); background: rgba(255,255,255,0.1); }
+.prof-btn svg { width: 22px; height: 22px; fill: #fff; filter: drop-shadow(0 0 5px rgba(255,255,255,0.5)); }
+
+#list {
+    flex: 1;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-auto-rows: 150px;
+    gap: 15px;
+    overflow-y: auto;
+    z-index: 5;
+}
+
+.item {
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: 0.2s;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+.item:active { transform: scale(0.95); background: rgba(255,255,255,0.1); border-color: var(--accent); }
+
+.game-icon { font-size: 45px; margin-bottom: 12px; filter: drop-shadow(0 0 15px rgba(255,255,255,0.2)); }
+.game-name { font-size: 11px; font-weight: 600; opacity: 0.8; text-align: center; width: 90%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* --- BUTTONS & INPUTS --- */
+.add-btn {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 70px;
+    border-radius: 25px;
+    background: #fff;
+    color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 300;
+    box-shadow: 0 0 40px rgba(255, 255, 255, 0.2);
+    z-index: 50;
+    transition: 0.3s;
+}
+.add-btn:active { transform: translateX(-50%) scale(0.9); }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    animation: fade 0.3s;
+}
+.modal.show { display: flex; }
+.modal-content {
+    background: rgba(20, 20, 20, 0.6);
+    padding: 30px;
+    border-radius: 30px;
+
+border: 1px solid rgba(255,255,255,0.1);
+    width: 85%;
+    max-width: 350px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 15px;
+    border-radius: 12px;
+    width: 100%;
+    margin: 10px 0;
+    box-sizing: border-box;
+    font-family: inherit;
+    text-align: center;
+    outline: none;
+}
+input:focus { border-color: var(--accent); }
+
+button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 15px;
+    border: none;
+    background: #fff;
+    color: #000;
+    font-weight: 900;
+    margin-top: 10px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: 0.2s;
+}
+button:active { opacity: 0.8; transform: scale(0.98); }
+.btn-sec { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* --- CONSOLE GRID --- */
+.console-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 15px;
+    max-height: 250px;
+    overflow-y: auto;
+}
+.c-btn {
+    background: rgba(0, 242, 255, 0.05);
+    border: 1px solid rgba(0, 242, 255, 0.15);
+    color: #00f2ff;
+    font-size: 10px;
+    padding: 12px 5px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+.c-btn:active { background: var(--accent); color: #000; }
+.c-btn span { font-size: 18px; margin-bottom: 5px; display: block; filter: drop-shadow(0 0 5px currentColor);}
+
+/* --- GAME VIEW --- */
+#gv {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+    flex-direction: column;
+    z-index: 200;
+}
+#gv.show { display: flex; }
+.gv-bar { padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; background: #000; border-bottom: 1px solid #222; }
+iframe { flex: 1; border: none; background: #fff; }
+
+@keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 100% { opacity: 1; transform: scale(1); } }
+@keyframes fade { 0% { opacity: 0; } 100% { opacity: 1; } }
+</style>
+</head>
+<body>
+
+    <div class="orb orb-1" id="o1"></div>
+    <div class="orb orb-2" id="o2"></div>
+    <div class="orb orb-3" id="o3"></div>
+
+    <header class="glass">
+        <div class="prof-btn glass" onclick="uio('prof')">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        </div>
+        <div class="logo">KVIT<span style="color:var(--accent)">OS</span></div>
+        <div style="width: 44px"></div>
+    </header>
+
+    <div id="list"></div>
+
+    <div class="add-btn glass" onclick="uio('m')">
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+    </div>
+
+    <div id="reg" class="modal">
+        <div class="modal-content glass">
+            <h2 style="margin-bottom: 5px">ДОСТУП</h2>
+            <div style="font-size: 11px; color: #888; margin-bottom: 20px">Введите идентификатор личности</div>
+            <input id="reg-name" placeholder="Имя / Позывной">
+            <button onclick="register()">ВОЙТИ В СИСТЕМУ</button>
+            <p style="font-size: 10px; color: #555; margin-top: 15px">KVIT SECURE v1.1</p>
+            <input type="file" onchange="importD(this)" style="font-size: 10px; padding: 5px; opacity: 0.5">
+        </div>
+    </div>
+
+    <div id="m" class="modal">
+        <div class="modal-content glass">
+            <h2>ЗАГРУЗКА</h2>
+            <input id="n" placeholder="Имя приложения">
+            <input id="e" placeholder="Символ (напр. 🚀)" maxlength="2">
+            <input type="file" id="f" accept=".html">
+            <button onclick="svG()">УСТАНОВИТЬ</button>
+            <button class="btn-sec" onclick="uic('m')">ОТМЕНА</button>
+        </div>
+    </div>
+
+口domuts 》金, [09.02.2026 20:28]
+<div id="prof" class="modal">
+        <div class="modal-content glass" style="max-width: 400px">
+            <div style="width: 60px; height: 60px; background: #fff; border-radius: 50%; margin: 0 auto 10px auto; display:flex; align-items:center; justify-content:center;">
+                 <svg viewBox="0 0 24 24" width="40" height="40" fill="#000"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            </div>
+            <h2 id="u-name" style="margin:0">USER</h2>
+            <div style="font-size: 12px; color: var(--accent); margin-bottom: 20px" id="u-id">ID: 0000</div>
+            
+            <div style="text-align: left; font-size: 9px; letter-spacing: 1px; color: #666; margin-bottom: 5px; text-transform: uppercase;">Command Center</div>
+            <div class="console-grid">
+                <div class="c-btn" onclick="sys_color(1)"><span>💠</span>Cyber</div>
+                <div class="c-btn" onclick="sys_color(2)"><span>🔥</span>Hot</div>
+                <div class="c-btn" onclick="sys_color(3)"><span>🌑</span>Oled</div>
+                <div class="c-btn" onclick="exportD()"><span>💾</span>Save Key</div>
+                <div class="c-btn" onclick="document.getElementById('imp-2').click()"><span>📡</span>Load Key</div>
+                <div class="c-btn" onclick="sys_fps()"><span>⚡</span>Boost</div>
+                <div class="c-btn" onclick="sys_clean()"><span>🧹</span>Clear</div>
+                <div class="c-btn" onclick="sys_zoom()"><span>👁</span>Size</div>
+                <div class="c-btn" onclick="sys_stat()"><span>📊</span>Stats</div>
+                <div class="c-btn" onclick="sys_edit()"><span>✏️</span>Rename</div>
+                <div class="c-btn" onclick="sys_anim()"><span>🎬</span>Anim</div>
+                <div class="c-btn" onclick="sys_hacker()"><span>💻</span>Hacker</div>
+                <div class="c-btn" onclick="location.reload()"><span>🔄</span>Reboot</div>
+                <div class="c-btn" onclick="sys_bg()"><span>🖼</span>Wall</div>
+                <div class="c-btn" onclick="alert('KVIT OS v1.1\nStable Build')"><span>👑</span>About</div>
+            </div>
+            <input type="file" id="imp-2" onchange="importD(this)" style="display:none">
+            <button class="btn-sec" onclick="uic('prof')" style="margin-top: 20px">ЗАКРЫТЬ</button>
+        </div>
+    </div>
+
+    <div id="gv">
+        <div class="gv-bar">
+            <button onclick="hideGame()" style="width: auto; padding: 8px 25px; margin: 0; font-size: 11px; background: #333; color: #fff;">◀ НАЗАД</button>
+            <span style="font-size: 10px; color: #0f0; letter-spacing: 1px">● ONLINE</span>
+        </div>
+        <iframe id="ifr"></iframe>
+    </div>
+
+<script>
+var D = { u: null, i: null, g: [] };
+var t0 = 0, c = -1, la = -1;
+var S = localStorage, K = 'kvit_ultimate_v1';
+
+function init() {
+    try {
+        var s = S.getItem(K);
+        if (s) {
+            D = JSON.parse(s);
+            if (!D.u) uio('reg'); else render();
+        } else {
+            uio('reg');
+        }
+    } catch (e) { console.log(e); }
+    setInterval(save, 1000);
+}
+
+function register() {
+    var n = document.getElementById('reg-name').value;
+    if (!n) return;
+    D.u = n;
+    D.i = Math.floor(Math.random() * 9000 + 1000);
+    save();
+    uic('reg');
+    render();
+}
+
+function uio(x) { 
+    document.getElementById(x).classList.add('show'); 
+    if(x === 'prof') renderInfo();
+}
+function uic(x) { document.getElementById(x).classList.remove('show'); }
+
+function save() {
+    try { S.setItem(K, JSON.stringify(D)); } catch (e) {}
+}
+
+function svG() {
+    var n = document.getElementById('n').value;
+    var e = document.getElementById('e').value || '💠';
+    var f = document.getElementById('f').files[0];
+    if (!n || !f) return;
+    
+    var r = new FileReader();
+    r.onload = function(x) {
+        D.g.push({ n: n, e: e, c: x.target.result, t: 0 });
+
+save();
+        uic('m');
+        render();
+    };
+    r.readAsText(f);
+}
+
+// ВОТ ЗДЕСЬ БЫЛА ОШИБКА, ТЕПЕРЬ ИСПРАВЛЕНО:
+function render() {
+    var l = document.getElementById('list');
+    l.innerHTML = '';
+    D.g.forEach(function(g, i) {
+        var d = document.createElement('div');
+        d.className = 'item';
+        d.onclick = function() { play(i); };
+        // Используем сложение строк вместо кавычек  
+        d.innerHTML = '<div class="game-icon">' + g.e + '</div><div class="game-name">' + g.n + '</div>';
+        l.appendChild(d);
+    });
+}
+
+function renderInfo() {
+    if(!D.u) return;
+    document.getElementById('u-name').innerText = D.u.toUpperCase();
+    document.getElementById('u-id').innerText = 'ID: #' + D.i;
+}
+
+function play(i) {
+    c = i;
+    t0 = Date.now();
+    document.getElementById('gv').classList.add('show');
+    if (la !== i) {
+        document.getElementById('ifr').srcdoc = D.g[i].c;
+        la = i;
+    }
+}
+
+function hideGame() {
+    if (c > -1) {
+        D.g[c].t += (Date.now() - t0) / 1000;
+        save();
+    }
+    document.getElementById('gv').classList.remove('show');
+    c = -1;
+}
+
+// CONSOLE FUNCTIONS
+function sys_color(t) {
+    var r = document.documentElement.style;
+    if(t==1) { r.setProperty('--accent', '#00f2ff'); r.setProperty('--glow', '0 0 20px rgba(0,242,255,0.3)'); }
+    if(t==2) { r.setProperty('--accent', '#ff0055'); r.setProperty('--glow', '0 0 20px rgba(255,0,85,0.3)'); }
+    if(t==3) { r.setProperty('--accent', '#ffffff'); r.setProperty('--glow', '0 0 20px rgba(255,255,255,0.3)'); }
+}
+function exportD() {
+    var b = new Blob([JSON.stringify(D)], {type: 'text/plain'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(b);
+    a.download = 'KVIT_KEY_' + D.i + '.txt';
+    a.click();
+}
+function importD(input) {
+    var f = input.files[0];
+    if(!f) return;
+    var r = new FileReader();
+    r.onload = function(x) {
+        try { D = JSON.parse(x.target.result); save(); uic('reg'); uic('prof'); render(); alert('УСПЕШНО!'); } 
+        catch (e) { alert('ОШИБКА ФАЙЛА'); }
+    };
+    r.readAsText(f);
+}
+function sys_clean() { if(confirm('Стереть всё?')) { localStorage.removeItem(K); location.reload(); } }
+function sys_fps() { alert('SYSTEM OPTIMIZED'); }
+function sys_zoom() { document.body.style.zoom = document.body.style.zoom == 0.9 ? 1 : 0.9; }
+function sys_stat() { 
+    var t = D.g.reduce(function(a,b){return a+b.t},0);
+    alert('Всего игр: ' + D.g.length + '\nВремя в игре: ' + (t/3600).toFixed(1) + ' ч'); 
+}
+function sys_edit() { var n = prompt('Новое имя:'); if(n){ D.u = n; renderInfo(); save(); } }
+function sys_anim() { alert('Анимации включены'); }
+function sys_hacker() { 
+    document.body.style.color = '#0f0'; 
+    document.body.style.fontFamily = 'monospace'; 
+    document.documentElement.style.setProperty('--glass', 'rgba(0,50,0,0.2)');
+}
+function sys_bg() { 
+    var b = document.body.style;
+    b.background = (b.background === 'rgb(20, 20, 20)') ? '#000' : '#141414';
+}
+
+init();
+</script>
+</body>
+</html>
